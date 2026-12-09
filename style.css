@@ -643,3 +643,6 @@ h2 { font-size: 24px; margin: 0 0 8px; color: var(--navy); font-weight: 800; lin
 @media (min-width: 960px) {
   .flight-grid { grid-template-columns: 1.15fr 1.15fr .95fr .95fr .85fr; align-items: end; }
 }
+
+/* keep the sticky header from covering the section when the nav tab jumps here */
+#flights { scroll-margin-top: 84px; }
