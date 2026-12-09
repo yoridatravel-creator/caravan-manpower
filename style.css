@@ -526,3 +526,6 @@ h2 { font-size: 24px; margin: 0 0 8px; color: var(--navy); font-weight: 800; lin
   .page-head { padding: 44px 0 38px; }
   .page-head h1 { font-size: 30px; }
 }
+
+/* external nav link (flight booking on the Yorida site) */
+.nav a .ext, .mobile-menu a .ext { font-size: 12px; color: var(--gold-dark); margin-inline-start: 3px; }
