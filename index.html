@@ -30,7 +30,7 @@
       <a href="employers.html">للشركات</a>
       <a href="candidates.html">للعاملين</a>
       <a href="#contact">تواصل معنا</a>
-      <a class="nav-ext" href="https://ar.trip.com/flights/" target="_blank" rel="noopener">حجز تذاكر طيران <span class="ext">↗</span></a>
+      <a class="nav-flights" href="#flights">حجز تذاكر طيران</a>
     </nav>
     <a class="btn btn-navy btn-sm header-cta" href="employers.html">أطلب عمالة</a>
     <button class="burger" type="button" id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
@@ -42,7 +42,7 @@
     <a href="employers.html">للشركات – أطلب عمالة</a>
     <a href="candidates.html">للعاملين – ابعت سيرتك</a>
     <a href="#contact">تواصل معنا</a>
-    <a href="https://ar.trip.com/flights/" target="_blank" rel="noopener">حجز تذاكر طيران <span class="ext">↗</span></a>
+    <a class="nav-flights" href="#flights">حجز تذاكر طيران</a>
   </div>
 </header>
 
@@ -107,6 +107,61 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="flights" class="flights-section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">حجز تذاكر طيران</span>
+      <h2>ابحث عن رحلتك</h2>
+      <p>اختار المطار والتاريخ وعدد المسافرين، وهيوديك على نتائج الرحلات والأسعار على Trip.com في نافذة جديدة.</p>
+    </div>
+    <form class="flight-card" id="flightForm" novalidate>
+      <div class="trip-type" role="radiogroup" aria-label="نوع الرحلة">
+        <label class="pill on"><input type="radio" name="triptype" value="rt" checked><span>ذهاب وعودة</span></label>
+        <label class="pill"><input type="radio" name="triptype" value="ow"><span>ذهاب فقط</span></label>
+      </div>
+      <div class="flight-grid">
+        <div class="fld ap" data-code="">
+          <label for="fromInput">من (مطار القيام)</label>
+          <input id="fromInput" type="text" class="ap-input" placeholder="المدينة أو كود المطار" autocomplete="off">
+          <div class="ap-list" role="listbox" hidden></div>
+        </div>
+        <div class="fld ap" data-code="">
+          <label for="toInput">إلى (مطار الوصول)</label>
+          <input id="toInput" type="text" class="ap-input" placeholder="المدينة أو كود المطار" autocomplete="off">
+          <div class="ap-list" role="listbox" hidden></div>
+        </div>
+        <div class="fld">
+          <label for="depDate">تاريخ الذهاب</label>
+          <input id="depDate" type="date">
+        </div>
+        <div class="fld" id="retWrap">
+          <label for="retDate">تاريخ العودة</label>
+          <input id="retDate" type="date">
+        </div>
+        <div class="fld">
+          <label for="pax">المسافرون</label>
+          <select id="pax">
+            <option value="1">1 مسافر</option>
+            <option value="2">2 مسافرين</option>
+            <option value="3">3 مسافرين</option>
+            <option value="4">4 مسافرين</option>
+            <option value="5">5 مسافرين</option>
+            <option value="6">6 مسافرين</option>
+            <option value="7">7 مسافرين</option>
+            <option value="8">8 مسافرين</option>
+            <option value="9">9 مسافرين</option>
+          </select>
+        </div>
+      </div>
+      <div class="flight-actions">
+        <button class="btn btn-gold" type="submit">ابحث عن رحلات</button>
+        <span class="flight-note">النتائج والأسعار تُعرض على Trip.com في نافذة جديدة.</span>
+      </div>
+      <p class="flight-err" id="flightErr" role="alert" hidden></p>
+    </form>
   </div>
 </section>
 
@@ -289,6 +344,209 @@
   menu.querySelectorAll('a').forEach(function (a) {
     a.addEventListener('click', function () { menu.classList.remove('open'); });
   });
+</script>
+<script>
+(function () {
+  var AIRPORTS = [
+    {c:'cai', ar:'القاهرة', en:'Cairo'},
+    {c:'aly', ar:'الإسكندرية', en:'Alexandria'},
+    {c:'lxr', ar:'الأقصر', en:'Luxor'},
+    {c:'asw', ar:'أسوان', en:'Aswan'},
+    {c:'ssh', ar:'شرم الشيخ', en:'Sharm El Sheikh'},
+    {c:'hrg', ar:'الغردقة', en:'Hurghada'},
+    {c:'atz', ar:'أسيوط', en:'Assiut'},
+    {c:'hmb', ar:'سوهاج', en:'Sohag'},
+    {c:'ruh', ar:'الرياض', en:'Riyadh'},
+    {c:'jed', ar:'جدة', en:'Jeddah'},
+    {c:'dmm', ar:'الدمام', en:'Dammam'},
+    {c:'med', ar:'المدينة المنورة', en:'Medina'},
+    {c:'elq', ar:'القصيم', en:'Al Qassim'},
+    {c:'tif', ar:'الطائف', en:'Taif'},
+    {c:'ahb', ar:'أبها', en:'Abha'},
+    {c:'tuu', ar:'تبوك', en:'Tabuk'},
+    {c:'has', ar:'حائل', en:'Hail'},
+    {c:'ynb', ar:'ينبع', en:'Yanbu'},
+    {c:'giz', ar:'جازان', en:'Jazan'},
+    {c:'ulh', ar:'العلا', en:'Al Ula'},
+    {c:'eam', ar:'نجران', en:'Najran'},
+    {c:'dxb', ar:'دبي', en:'Dubai'},
+    {c:'shj', ar:'الشارقة', en:'Sharjah'},
+    {c:'auh', ar:'أبوظبي', en:'Abu Dhabi'},
+    {c:'doh', ar:'الدوحة', en:'Doha'},
+    {c:'kwi', ar:'الكويت', en:'Kuwait City'},
+    {c:'bah', ar:'البحرين', en:'Bahrain'},
+    {c:'mct', ar:'مسقط', en:'Muscat'},
+    {c:'amm', ar:'عمّان', en:'Amman'},
+    {c:'bey', ar:'بيروت', en:'Beirut'},
+    {c:'ist', ar:'إسطنبول', en:'Istanbul'},
+    {c:'ayt', ar:'أنطاليا', en:'Antalya'},
+    {c:'krt', ar:'الخرطوم', en:'Khartoum'}
+  ];
+
+  var form = document.getElementById('flightForm');
+  if (!form) return;
+  var dep = document.getElementById('depDate');
+  var ret = document.getElementById('retDate');
+  var retWrap = document.getElementById('retWrap');
+  var pax = document.getElementById('pax');
+  var err = document.getElementById('flightErr');
+
+  function today() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1);
+    var day = String(d.getDate());
+    if (m.length < 2) m = '0' + m;
+    if (day.length < 2) day = '0' + day;
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function syncMin() {
+    var t = today();
+    dep.min = t;
+    ret.min = dep.value || t;
+  }
+  syncMin();
+
+  function tripType() {
+    var r = form.querySelector('input[name="triptype"]:checked');
+    return r ? r.value : 'rt';
+  }
+
+  form.querySelectorAll('input[name="triptype"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+      form.querySelectorAll('.pill').forEach(function (p) {
+        p.classList.toggle('on', p.querySelector('input').checked);
+      });
+      var rt = tripType() === 'rt';
+      retWrap.style.display = rt ? '' : 'none';
+      if (!rt) { ret.value = ''; }
+      hideErr();
+    });
+  });
+
+  dep.addEventListener('change', function () {
+    if (ret.value && ret.value < dep.value) ret.value = dep.value;
+    syncMin();
+    hideErr();
+  });
+  ret.addEventListener('change', hideErr);
+  pax.addEventListener('change', hideErr);
+
+  function hideErr() { err.hidden = true; err.textContent = ''; }
+  function showErr(msg) { err.hidden = false; err.textContent = msg; }
+
+  function normalize(s) {
+    return (s || '').toLowerCase()
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[\u064B-\u0652]/g, '').trim();
+  }
+
+  function setupAirport(box) {
+    var input = box.querySelector('.ap-input');
+    var list = box.querySelector('.ap-list');
+    var items = [];
+    var active = -1;
+
+    function render(q) {
+      var nq = normalize(q);
+      items = AIRPORTS.filter(function (a) {
+        if (!nq) return true;
+        return normalize(a.ar).indexOf(nq) > -1 || a.en.toLowerCase().indexOf(nq) > -1 || a.c.indexOf(nq) > -1;
+      }).slice(0, 8);
+      list.innerHTML = '';
+      active = -1;
+      if (!items.length) {
+        var e = document.createElement('div');
+        e.className = 'ap-empty';
+        e.textContent = 'مفيش مطار بالاسم ده في القائمة. جرّب كود المطار (مثال: CAI).';
+        list.appendChild(e);
+      } else {
+        items.forEach(function (a, i) {
+          var row = document.createElement('div');
+          row.className = 'ap-item';
+          row.setAttribute('role', 'option');
+          row.dataset.i = String(i);
+          row.innerHTML = '<span>' + a.ar + '</span><span class="code">' + a.c.toUpperCase() + '</span>';
+          row.addEventListener('mousedown', function (ev) {
+            ev.preventDefault();
+            pick(a);
+          });
+          list.appendChild(row);
+        });
+      }
+      list.hidden = false;
+    }
+
+    function pick(a) {
+      input.value = a.ar + ' (' + a.c.toUpperCase() + ')';
+      box.dataset.code = a.c;
+      list.hidden = true;
+      hideErr();
+    }
+
+    input.addEventListener('input', function () {
+      box.dataset.code = '';
+      render(input.value);
+    });
+    input.addEventListener('focus', function () {
+      render(box.dataset.code ? '' : input.value);
+    });
+    input.addEventListener('blur', function () {
+      setTimeout(function () { list.hidden = true; }, 120);
+      var code = box.dataset.code;
+      if (!code) {
+        var typed = normalize(input.value).replace(/[^a-z\u0600-\u06FF]/g, '');
+        var hit = AIRPORTS.filter(function (a) { return a.c === typed || normalize(a.ar) === typed; })[0];
+        if (hit) { pick(hit); } else { input.value = ''; }
+      }
+    });
+    input.addEventListener('keydown', function (e) {
+      if (list.hidden) return;
+      var rows = list.querySelectorAll('.ap-item');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!rows.length) return;
+        active = e.key === 'ArrowDown' ? (active + 1) % rows.length : (active - 1 + rows.length) % rows.length;
+        rows.forEach(function (r, i) { r.classList.toggle('sel', i === active); });
+      } else if (e.key === 'Enter') {
+        if (active > -1 && items[active]) { e.preventDefault(); pick(items[active]); }
+      } else if (e.key === 'Escape') {
+        list.hidden = true;
+      }
+    });
+  }
+
+  form.querySelectorAll('.ap').forEach(setupAirport);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fromBox = form.querySelectorAll('.ap')[0];
+    var toBox = form.querySelectorAll('.ap')[1];
+    var from = fromBox.dataset.code;
+    var to = toBox.dataset.code;
+
+    if (!from) { showErr('اختار مطار القيام من القائمة.'); fromBox.querySelector('.ap-input').focus(); return; }
+    if (!to) { showErr('اختار مطار الوصول من القائمة.'); toBox.querySelector('.ap-input').focus(); return; }
+    if (from === to) { showErr('مطار القيام ومطار الوصول لازم يكونوا مختلفين.'); toBox.querySelector('.ap-input').focus(); return; }
+    if (!dep.value) { showErr('اختار تاريخ الذهاب.'); dep.focus(); return; }
+    if (dep.value < today()) { showErr('تاريخ الذهاب لازم يكون النهاردة أو بعده.'); dep.focus(); return; }
+    var rt = tripType() === 'rt';
+    if (rt && !ret.value) { showErr('اختار تاريخ العودة، أو حوّل الرحلة لذهاب فقط.'); ret.focus(); return; }
+    if (rt && ret.value < dep.value) { showErr('تاريخ العودة لازم يكون بعد تاريخ الذهاب.'); ret.focus(); return; }
+
+    var params = [
+      'dcity=' + from,
+      'acity=' + to,
+      'ddate=' + dep.value,
+      'triptype=' + (rt ? 'rt' : 'ow'),
+      'class=y',
+      'quantity=' + pax.value
+    ];
+    if (rt) params.push('rdate=' + ret.value);
+    var url = 'https://ar.trip.com/flights/showfarefirst?' + params.join('&');
+    var win = window.open(url, '_blank', 'noopener');
+    if (!win) window.location.href = url;
+  });
+})();
 </script>
 </body>
 </html>
