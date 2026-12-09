@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الإدارة | كرفان لإلحاق العمالة</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b2540">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2540'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Tahoma' font-weight='bold' fill='%23c8a34a' text-anchor='middle'%3E%D9%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+
+<!-- login -->
+<div id="loginView">
+  <div class="login-card">
+    <h1>لوحة إدارة كرفان</h1>
+    <p>دخول للمسؤولين فقط. الطلبات والسير الذاتية بتوصل هنا.</p>
+    <div class="alert" id="loginAlert" role="status"></div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">البريد الإلكتروني</label>
+        <input type="email" id="email" name="email" required dir="ltr" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">كلمة المرور</label>
+        <input type="password" id="password" name="password" required dir="ltr" autocomplete="current-password">
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-navy" id="loginBtn" style="width:100%">دخول</button>
+      </div>
+    </form>
+    <p style="margin:16px 0 0;font-size:13px;color:var(--muted)">
+      <a href="index.html">رجوع للموقع</a>
+    </p>
+  </div>
+</div>
+
+<!-- panel -->
+<div id="panelView" style="display:none">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <div>
+        <h1>طلبات كرفان</h1>
+        <div class="admin-user" id="whoami"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">تحديث</button>
+        <a class="btn btn-ghost btn-sm" href="index.html">الموقع</a>
+        <button class="btn btn-navy btn-sm" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="employers" type="button">طلبات الشركات <span class="count" id="countEmp"></span></button>
+      <button class="tab" data-tab="candidates" type="button">السير الذاتية <span class="count" id="countCand"></span></button>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="بحث بالاسم أو الرقم أو الوظيفة…">
+    </div>
+
+    <div class="alert" id="panelAlert" role="status"></div>
+    <div class="list" id="list"><div class="loading">بيتم التحميل…</div></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  var SESSION_KEY = 'caravan_admin_session';
+  var state = { session: null, tab: 'employers', employers: [], candidates: [], q: '' };
+
+  var loginView = document.getElementById('loginView');
+  var panelView = document.getElementById('panelView');
+  var loginAlert = document.getElementById('loginAlert');
+  var panelAlert = document.getElementById('panelAlert');
+  var listEl = document.getElementById('list');
+
+  function saveSession(s) {
+    state.session = s;
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function clearSession() {
+    state.session = null;
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+  function loadSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || !s.access_token) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+
+  function tokenValid() {
+    var s = state.session;
+    if (!s || !s.access_token) return false;
+    return !s.expires_at || (s.expires_at * 1000 - 60000) > Date.now();
+  }
+
+  function signIn(email, password) {
+    return cvCall('/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { email: email, password: password }
+    }).then(function (d) {
+      saveSession({
+        access_token: d.access_token,
+        refresh_token: d.refresh_token,
+        expires_at: d.expires_at,
+        email: (d.user && d.user.email) || email
+      });
+      return state.session;
+    });
+  }
+
+  function refreshSession() {
+    var s = state.session;
+    if (!s || !s.refresh_token) return Promise.reject(new Error('no session'));
+    return cvCall('/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { refresh_token: s.refresh_token }
+    }).then(function (d) {
+      saveSession({
+        access_token: d.access_token,
+        refresh_token: d.refresh_token,
+        expires_at: d.expires_at,
+        email: s.email
+      });
+      return state.session;
+    });
+  }
+
+  function authCall(path, options) {
+    options = options || {};
+    var run = function () {
+      options.token = state.session.access_token;
+      return cvCall(path, options);
+    };
+    if (tokenValid()) return run();
+    return refreshSession().then(run).catch(function (e) {
+      clearSession();
+      showLogin();
+      throw e;
+    });
+  }
+
+  function showLogin() {
+    panelView.style.display = 'none';
+    loginView.style.display = 'block';
+    document.getElementById('password').value = '';
+  }
+
+  function showPanel() {
+    loginView.style.display = 'none';
+    panelView.style.display = 'block';
+    document.getElementById('whoami').textContent = 'مسجّل الدخول: ' + (state.session.email || '');
+    loadAll();
+  }
+
+  function loadAll() {
+    listEl.innerHTML = '<div class="loading">بيتم التحميل…</div>';
+    Promise.all([
+      authCall('/rest/v1/caravan_employer_requests?select=*&order=created_at.desc&limit=500'),
+      authCall('/rest/v1/caravan_candidates?select=*&order=created_at.desc&limit=500')
+    ]).then(function (res) {
+      state.employers = res[0] || [];
+      state.candidates = res[1] || [];
+      document.getElementById('countEmp').textContent = '(' + state.employers.length + ')';
+      document.getElementById('countCand').textContent = '(' + state.candidates.length + ')';
+      render();
+    }).catch(function (err) {
+      listEl.innerHTML = '';
+      cvShow(panelAlert, 'err', 'مش قادرين نحمّل البيانات: ' + (err.message || 'خطأ'));
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function statusBadge(s) {
+    var map = { 'new': 'جديد', 'contacted': 'تم التواصل', 'closed': 'مغلق' };
+    var cls = s === 'closed' ? 'badge-closed' : (s === 'contacted' ? 'badge-done' : 'badge-new');
+    return '<span class="badge ' + cls + '">' + (map[s] || 'جديد') + '</span>';
+  }
+
+  function statusSelect(table, row) {
+    var opts = [['new', 'جديد'], ['contacted', 'تم التواصل'], ['closed', 'مغلق']];
+    var html = '<select class="status-select" data-table="' + table + '" data-id="' + esc(row.id) + '">';
+    opts.forEach(function (o) {
+      html += '<option value="' + o[0] + '"' + ((row.status || 'new') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+    });
+    return html + '</select>';
+  }
+
+  function matches(row) {
+    if (!state.q) return true;
+    var hay = JSON.stringify(row).toLowerCase();
+    return hay.indexOf(state.q) !== -1;
+  }
+
+  function render() {
+    var rows = (state.tab === 'employers' ? state.employers : state.candidates).filter(matches);
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="empty">' + (state.q ? 'مفيش نتايج مطابقة للبحث.' : 'مفيش طلبات لسه. أول ما حد يبعت من الموقع هيظهر هنا.') + '</div>';
+      return;
+    }
+    var html = '';
+    rows.forEach(function (r) {
+      if (state.tab === 'employers') {
+        html += '<div class="rec">' +
+          '<div class="rec-head"><span class="rec-title">' + esc(r.company_name) + '</span>' +
+          '<span class="rec-date">' + esc(cvDate(r.created_at)) + '</span></div>' +
+          '<div class="rec-body">' +
+            '<div><span class="k">المسؤول:</span> ' + esc(r.contact_name) + '</div>' +
+            '<div><span class="k">التليفون:</span> <a href="tel:' + esc(r.phone) + '" dir="ltr">' + esc(r.phone) + '</a></div>' +
+            '<div><span class="k">الدولة:</span> ' + esc(r.country || '—') + '</div>' +
+            '<div><span class="k">الوظائف:</span> ' + esc(r.jobs) + '</div>' +
+            '<div><span class="k">العدد:</span> ' + esc(r.workers_count == null ? '—' : r.workers_count) + '</div>' +
+            (r.requirements ? '<div><span class="k">متطلبات:</span> ' + esc(r.requirements) + '</div>' : '') +
+          '</div>' +
+          '<div class="rec-foot">' + statusBadge(r.status) + statusSelect('employer', r) +
+            '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20')) + '">واتساب</a>' +
+          '</div></div>';
+      } else {
+        html += '<div class="rec">' +
+          '<div class="rec-head"><span class="rec-title">' + esc(r.full_name) + '</span>' +
+          '<span class="rec-date">' + esc(cvDate(r.created_at)) + '</span></div>' +
+          '<div class="rec-body">' +
+            '<div><span class="k">التليفون:</span> <a href="tel:' + esc(r.phone) + '" dir="ltr">' + esc(r.phone) + '</a></div>' +
+            '<div><span class="k">الوظيفة:</span> ' + esc(r.job_wanted) + '</div>' +
+            '<div><span class="k">الخبرة:</span> ' + esc(r.experience || '—') + '</div>' +
+            (r.notes ? '<div><span class="k">نبذة:</span> ' + esc(r.notes) + '</div>' : '') +
+          '</div>' +
+          '<div class="rec-foot">' + statusBadge(r.status) + statusSelect('candidate', r) +
+            (r.cv_path ? '<button class="btn btn-gold btn-sm cv-btn" type="button" data-path="' + esc(r.cv_path) + '">تحميل السيرة</button>' : '<span class="badge">من غير سيرة</span>') +
+            '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20')) + '">واتساب</a>' +
+          '</div></div>';
+      }
+    });
+    listEl.innerHTML = html;
+  }
+
+  /* events */
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim();
+    var pass = document.getElementById('password').value;
+    if (!email || !pass) { cvShow(loginAlert, 'err', 'اكتب البريد وكلمة المرور.'); return; }
+    var b = document.getElementById('loginBtn');
+    b.disabled = true; b.textContent = 'بيتم الدخول…';
+    signIn(email, pass).then(function () {
+      cvHide(loginAlert);
+      showPanel();
+    }).catch(function (err) {
+      cvShow(loginAlert, 'err', 'الدخول مش ناجح: ' + (err.message || 'تأكد من البريد وكلمة المرور'));
+    }).then(function () { b.disabled = false; b.textContent = 'دخول'; });
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function () {
+    clearSession();
+    showLogin();
+  });
+
+  document.getElementById('refreshBtn').addEventListener('click', function () {
+    cvHide(panelAlert);
+    loadAll();
+  });
+
+  document.getElementById('search').addEventListener('input', function (e) {
+    state.q = e.target.value.trim().toLowerCase();
+    render();
+  });
+
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('active'); });
+      t.classList.add('active');
+      state.tab = t.getAttribute('data-tab');
+      render();
+    });
+  });
+
+  listEl.addEventListener('change', function (e) {
+    var sel = e.target.closest('.status-select');
+    if (!sel) return;
+    var table = sel.getAttribute('data-table') === 'candidate' ? 'caravan_candidates' : 'caravan_employer_requests';
+    var id = sel.getAttribute('data-id');
+    var val = sel.value;
+    authCall('/rest/v1/' + table + '?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: { status: val }
+    }).then(function () {
+      var arr = table === 'caravan_candidates' ? state.candidates : state.employers;
+      arr.forEach(function (r) { if (r.id === id) r.status = val; });
+      cvShow(panelAlert, 'ok', 'تم تحديث الحالة.');
+      setTimeout(function () { cvHide(panelAlert); }, 2500);
+      render();
+    }).catch(function (err) {
+      cvShow(panelAlert, 'err', 'مش قادرين نحدّث الحالة: ' + (err.message || 'خطأ'));
+    });
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('.cv-btn');
+    if (!btn) return;
+    var path = btn.getAttribute('data-path');
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = 'بيتم التحضير…';
+    authCall('/storage/v1/object/sign/caravan-cvs/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { expiresIn: 3600 }
+    }).then(function (d) {
+      var signed = d && d.signedURL ? d.signedURL : null;
+      if (!signed) throw new Error('no link');
+      var url = window.CARAVAN.SUPABASE_URL + '/storage/v1' + signed;
+      window.open(url, '_blank', 'noopener');
+    }).catch(function (err) {
+      cvShow(panelAlert, 'err', 'مش قادرين نجهّز رابط الملف: ' + (err.message || 'خطأ'));
+    }).then(function () {
+      btn.disabled = false; btn.textContent = old;
+    });
+  });
+
+  /* boot */
+  var saved = loadSession();
+  if (saved) {
+    state.session = saved;
+    if (tokenValid()) { showPanel(); }
+    else {
+      refreshSession().then(showPanel).catch(function () { showLogin(); });
+    }
+  } else {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أطلب عمالة لشركتك | كرفان لإلحاق العمالة</title>
+<meta name="description" content="ابعت احتياج شركتك من العمالة: التخصصات، العدد، الدولة والمتطلبات. شركة كرفان لإلحاق العمالة بفاقوس – ترخيص قوى عاملة 1471.">
+<meta name="theme-color" content="#0b2540">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2540'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Tahoma' font-weight='bold' fill='%23c8a34a' text-anchor='middle'%3E%D9%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ك</span>
+      <span class="brand-text">
+        <span class="brand-name">كرفان</span>
+        <span class="brand-sub">لإلحاق العمالة</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="index.html#about">عن الشركة</a>
+      <a href="index.html#services">خدماتنا</a>
+      <a href="employers.html" class="active">للشركات</a>
+      <a href="candidates.html">للعاملين</a>
+      <a href="index.html#contact">تواصل معنا</a>
+    </nav>
+    <a class="btn btn-navy btn-sm header-cta" href="candidates.html">ابعت سيرتك</a>
+    <button class="burger" type="button" id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">الرئيسية</a>
+    <a href="employers.html">للشركات – أطلب عمالة</a>
+    <a href="candidates.html">للعاملين – ابعت سيرتك</a>
+    <a href="index.html#contact">تواصل معنا</a>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <h1>طلب عمالة لشركتك</h1>
+    <p>اكتب لنا احتياجك بالتفصيل، وهنرجع لك على نفس رقم التليفون اللي هتكتبه لمناقشة المرشحين.</p>
+  </div>
+</section>
+
+<section style="padding-top:26px">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <div class="alert" id="alert" role="status"></div>
+
+      <form id="employerForm" novalidate>
+        <div class="field hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="company_name">اسم الشركة <span class="req">*</span></label>
+            <input type="text" id="company_name" name="company_name" required autocomplete="organization" placeholder="مثال: شركة النور للمقاولات">
+          </div>
+          <div class="field">
+            <label for="contact_name">اسم المسؤول <span class="req">*</span></label>
+            <input type="text" id="contact_name" name="contact_name" required autocomplete="name" placeholder="الاسم اللي نتكلم معاه">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="phone">رقم التليفون / واتساب <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+          </div>
+          <div class="field">
+            <label for="country">الدولة المطلوب العمل بها <span class="req">*</span></label>
+            <input type="text" id="country" name="country" required placeholder="مثال: السعودية">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="jobs">التخصصات والوظائف المطلوبة <span class="req">*</span></label>
+          <textarea id="jobs" name="jobs" required placeholder="مثال: نجارين مسلح، كهربائيين، سائقين درجة أولى"></textarea>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="workers_count">عدد العمال المطلوب</label>
+            <input type="number" id="workers_count" name="workers_count" min="1" max="5000" inputmode="numeric" placeholder="مثال: 10">
+          </div>
+          <div class="field">
+            <label for="requirements">متطلبات إضافية</label>
+            <input type="text" id="requirements" name="requirements" placeholder="سن معين، خبرة، شهادات، مدة العقد">
+          </div>
+        </div>
+
+        <p class="form-note">بالضغط على «إرسال الطلب» بياناتك بتوصل لمكتب كرفان في فاقوس، وهنتواصل معاك على الرقم اللي كتبته.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-gold" id="submitBtn">إرسال الطلب</button>
+          <a class="btn btn-ghost" href="https://wa.me/201032396854" target="_blank" rel="noopener">أو كلمنا على واتساب</a>
+        </div>
+      </form>
+    </div>
+
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:18px">
+      شركة كرفان لإلحاق العمالة — فاقوس، خلف الثانوية بنات، الشرقية — ترخيص قوى عاملة رقم 1471
+    </p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="border-top:0;margin-top:0;padding-top:0">
+      <span>© <span id="year">2026</span> شركة كرفان لإلحاق العمالة. جميع الحقوق محفوظة.</span>
+      <span><a href="index.html">الرئيسية</a> · <a href="candidates.html">للعاملين</a> · <a href="admin.html">دخول الإدارة</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+var burger = document.getElementById('burger'), menu = document.getElementById('mobileMenu');
+burger.addEventListener('click', function () {
+  var open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+var form = document.getElementById('employerForm');
+var alertBox = document.getElementById('alert');
+var btn = document.getElementById('submitBtn');
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  cvHide(alertBox);
+
+  var data = {
+    company_name: form.company_name.value.trim(),
+    contact_name: form.contact_name.value.trim(),
+    phone: form.phone.value.trim(),
+    country: form.country.value.trim(),
+    jobs: form.jobs.value.trim(),
+    workers_count: form.workers_count.value ? parseInt(form.workers_count.value, 10) : null,
+    requirements: form.requirements.value.trim() || null
+  };
+
+  if (form.website.value) { return; } /* bot trap */
+  if (!data.company_name || !data.contact_name || !data.phone || !data.country || !data.jobs) {
+    cvShow(alertBox, 'err', 'من فضلك اكتب اسم الشركة، اسم المسؤول، رقم التليفون، الدولة، والوظائف المطلوبة.');
+    return;
+  }
+  if (!cvPhoneOk(data.phone)) {
+    cvShow(alertBox, 'err', 'رقم التليفون مش مظبوط. اكتبه بالكامل مع كود الدولة لو بره مصر.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'بيتم الإرسال…';
+
+  cvCall('/rest/v1/caravan_employer_requests', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+    body: data
+  }).then(function () {
+    form.reset();
+    cvShow(alertBox, 'ok', 'تم إرسال طلبك. مكتب كرفان هيجيب لك على ' + data.phone + ' في أقرب وقت.');
+    alertBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }).catch(function (err) {
+    cvShow(alertBox, 'err', 'مش قادرين نسجّل الطلب دلوقتي (' + (err.message || 'خطأ') + '). جرّب تاني، أو كلمنا على واتساب 01032396854.');
+  }).then(function () {
+    btn.disabled = false;
+    btn.textContent = 'إرسال الطلب';
+  });
+});
+</script>
+</body>
+</html>

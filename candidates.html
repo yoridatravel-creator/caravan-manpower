@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل سيرتك الذاتية | كرفان لإلحاق العمالة</title>
+<meta name="description" content="سجّل بياناتك وارفع سيرتك الذاتية، ولما يبقى فيه طلب مناسب لتخصصك بنتواصل معاك. شركة كرفان لإلحاق العمالة بفاقوس – ترخيص قوى عاملة 1471.">
+<meta name="theme-color" content="#0b2540">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2540'/%3E%3Ctext x='32' y='44' font-size='34' font-family='Tahoma' font-weight='bold' fill='%23c8a34a' text-anchor='middle'%3E%D9%83%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">ك</span>
+      <span class="brand-text">
+        <span class="brand-name">كرفان</span>
+        <span class="brand-sub">لإلحاق العمالة</span>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="index.html#about">عن الشركة</a>
+      <a href="index.html#services">خدماتنا</a>
+      <a href="employers.html">للشركات</a>
+      <a href="candidates.html" class="active">للعاملين</a>
+      <a href="index.html#contact">تواصل معنا</a>
+    </nav>
+    <a class="btn btn-navy btn-sm header-cta" href="employers.html">أطلب عمالة</a>
+    <button class="burger" type="button" id="burger" aria-label="القائمة" aria-expanded="false">☰</button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html">الرئيسية</a>
+    <a href="employers.html">للشركات – أطلب عمالة</a>
+    <a href="candidates.html">للعاملين – ابعت سيرتك</a>
+    <a href="index.html#contact">تواصل معنا</a>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <h1>سجّل سيرتك الذاتية</h1>
+    <p>اكتب بياناتك وارفع سيرتك لو معاك. بياناتك بتوصل لمكتب كرفان في فاقوس، ولما يبقى فيه طلب مناسب لتخصصك بنتواصل معاك.</p>
+  </div>
+</section>
+
+<section style="padding-top:26px">
+  <div class="container form-wrap">
+    <div class="form-card">
+      <div class="alert" id="alert" role="status"></div>
+
+      <form id="candidateForm" novalidate>
+        <div class="field hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="full_name">الاسم بالكامل <span class="req">*</span></label>
+            <input type="text" id="full_name" name="full_name" required autocomplete="name" placeholder="الاسم زي ما هو في البطاقة">
+          </div>
+          <div class="field">
+            <label for="phone">رقم التليفون / واتساب <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx">
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="job_wanted">الوظيفة اللي بتدور عليها <span class="req">*</span></label>
+            <input type="text" id="job_wanted" name="job_wanted" required placeholder="مثال: نجار مسلح، سائق، محاسب">
+          </div>
+          <div class="field">
+            <label for="experience">سنين الخبرة</label>
+            <select id="experience" name="experience">
+              <option value="">اختار…</option>
+              <option>أقل من سنة</option>
+              <option>من 1 لـ 3 سنين</option>
+              <option>من 3 لـ 5 سنين</option>
+              <option>من 5 لـ 10 سنين</option>
+              <option>أكثر من 10 سنين</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">نبذة عن خبرتك <span class="hint">(اختياري)</span></label>
+          <textarea id="notes" name="notes" placeholder="اشتغلت فين، وأهم المهارات اللي عندك"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="cv">السيرة الذاتية <span class="hint">(PDF أو Word أو صورة، حتى 5 ميجا)</span></label>
+          <input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+          <p class="form-note" style="margin:8px 0 0">لو معاك سيرة ذاتية ارفعها، ولو مش معاك اقدر تسجّل بياناتك عادي وهنكلمك.</p>
+        </div>
+
+        <p class="form-note">بالضغط على «إرسال البيانات» بياناتك بتوصل لمكتب كرفان في فاقوس، ومش بنشاركها مع أي جهة تانية غير الشركات اللي بنرشحك ليها.</p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-gold" id="submitBtn">إرسال البيانات</button>
+          <a class="btn btn-ghost" href="https://wa.me/201032396854" target="_blank" rel="noopener">أو كلمنا على واتساب</a>
+        </div>
+      </form>
+    </div>
+
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:18px">
+      شركة كرفان لإلحاق العمالة — فاقوس، خلف الثانوية بنات، الشرقية — ترخيص قوى عاملة رقم 1471
+    </p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="border-top:0;margin-top:0;padding-top:0">
+      <span>© <span id="year">2026</span> شركة كرفان لإلحاق العمالة. جميع الحقوق محفوظة.</span>
+      <span><a href="index.html">الرئيسية</a> · <a href="employers.html">للشركات</a> · <a href="admin.html">دخول الإدارة</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+var burger = document.getElementById('burger'), menu = document.getElementById('mobileMenu');
+burger.addEventListener('click', function () {
+  var open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+
+var form = document.getElementById('candidateForm');
+var alertBox = document.getElementById('alert');
+var btn = document.getElementById('submitBtn');
+var MAX = 5 * 1024 * 1024;
+var ALLOWED = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  cvHide(alertBox);
+
+  if (form.website.value) { return; }
+
+  var data = {
+    full_name: form.full_name.value.trim(),
+    phone: form.phone.value.trim(),
+    job_wanted: form.job_wanted.value.trim(),
+    experience: form.experience.value || null,
+    notes: form.notes.value.trim() || null,
+    cv_path: null
+  };
+
+  if (!data.full_name || !data.phone || !data.job_wanted) {
+    cvShow(alertBox, 'err', 'من فضلك اكتب الاسم، رقم التليفون، والوظيفة اللي بتدور عليها.');
+    return;
+  }
+  if (!cvPhoneOk(data.phone)) {
+    cvShow(alertBox, 'err', 'رقم التليفون مش مظبوط. اكتبه بالكامل مع كود الدولة لو بره مصر.');
+    return;
+  }
+
+  var file = form.cv.files && form.cv.files[0];
+  if (file) {
+    var ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (ALLOWED.indexOf(ext) === -1) {
+      cvShow(alertBox, 'err', 'صيغة الملف مش مدعومة. ارفع PDF أو Word أو صورة.');
+      return;
+    }
+    if (file.size > MAX) {
+      cvShow(alertBox, 'err', 'حجم الملف أكبر من 5 ميجا. اضغطه أو ارفع نسخة أصغر.');
+      return;
+    }
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'بيتم الإرسال…';
+
+  var upload = Promise.resolve(null);
+  if (file) {
+    var path = 'cvs/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    upload = cvCall('/storage/v1/object/caravan-cvs/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file
+    }).then(function () { return path; });
+  }
+
+  upload.then(function (path) {
+    data.cv_path = path;
+    return cvCall('/rest/v1/caravan_candidates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: data
+    });
+  }).then(function () {
+    form.reset();
+    cvShow(alertBox, 'ok', 'تم تسجيل بياناتك. لو فيه طلب مناسب لتخصصك هنكلمك على ' + data.phone + '.');
+    alertBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }).catch(function (err) {
+    cvShow(alertBox, 'err', 'مش قادرين نسجّل البيانات دلوقتي (' + (err.message || 'خطأ') + '). جرّب تاني، أو كلمنا على واتساب 01032396854.');
+  }).then(function () {
+    btn.disabled = false;
+    btn.textContent = 'إرسال البيانات';
+  });
+});
+</script>
+</body>
+</html>
