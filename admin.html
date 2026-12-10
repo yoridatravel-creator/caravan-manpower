@@ -249,6 +249,8 @@
             (r.notes ? '<div><span class="k">نبذة:</span> ' + esc(r.notes) + '</div>' : '') +
           '</div>' +
           '<div class="rec-foot">' + statusBadge(r.status) + statusSelect('candidate', r) +
+            (r.is_listed ? '<span class="badge badge-done">ظاهر في دليل المرشحين</span>' : '<span class="badge badge-closed">مش في الدليل</span>') +
+            '<button class="btn btn-ghost btn-sm list-toggle" type="button" data-id="' + esc(r.id) + '" data-listed="' + (r.is_listed ? '1' : '0') + '">' + (r.is_listed ? 'إخفاء من الدليل' : 'عرض في الدليل') + '</button>' +
             (r.cv_path ? '<button class="btn btn-gold btn-sm cv-btn" type="button" data-bucket="caravan-cvs" data-path="' + esc(r.cv_path) + '">تحميل السيرة</button>' : '<span class="badge">من غير سيرة</span>') +
             (r.video_path ? '<button class="btn btn-navy btn-sm cv-btn" type="button" data-bucket="caravan-videos" data-path="' + esc(r.video_path) + '">فيديو المرشح</button>' : '') +
             '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20')) + '">واتساب</a>' +
@@ -449,6 +451,28 @@
       render();
     }).catch(function (err) {
       cvShow(panelAlert, 'err', 'مش قادرين نحدّث الحالة: ' + (err.message || 'خطأ'));
+    });
+  });
+
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('.list-toggle');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var next = btn.getAttribute('data-listed') !== '1';
+    btn.disabled = true;
+    authCall('/rest/v1/caravan_candidates?id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: { is_listed: next }
+    }).then(function () {
+      state.candidates.forEach(function (r) { if (r.id === id) r.is_listed = next; });
+      cvShow(panelAlert, 'ok', next ? 'المرشح بقى ظاهر في دليل المرشحين.' : 'المرشح اتشال من دليل المرشحين.');
+      setTimeout(function () { cvHide(panelAlert); }, 2500);
+      render();
+    }).catch(function (err) {
+      cvShow(panelAlert, 'err', 'مش قادرين نغيّر حالة العرض: ' + (err.message || 'خطأ'));
+      btn.disabled = false;
     });
   });
 

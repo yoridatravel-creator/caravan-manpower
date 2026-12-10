@@ -56,7 +56,7 @@
   <div class="container">
     <div class="jobs-head">
       <h2>مرشحين متاحين</h2>
-      <p>دي نماذج من العمالة اللي مسجّلة عندنا. البيانات معروضة مختصرة من غير أرقام تليفونات، والسيرة الكاملة والفيديو بنبعتهم لك بعد ما تبعت طلب العمالة.</p>
+      <p>دي العمالة اللي مسجّلة عندنا ووافقت إنها تتعرض. اللي بيظهر للزوار: الاسم المختصر (الاسم الأول وأول حرف من الاسم التاني)، المهنة، سنين الخبرة، والدولة. التليفون والسيرة والفيديو والتفاصيل بنبعتها لك بعد ما تبعت طلب العمالة.</p>
     </div>
     <div class="cand-filters">
       <input type="search" id="cfSearch" placeholder="ابحث باسم المهنة أو الوصف…" aria-label="بحث">
@@ -191,7 +191,7 @@ function renderCandidates() {
     if (exp && c.experience !== exp) return false;
     if (country && c.country !== country) return false;
     if (q) {
-      var hay = ((c.job_wanted || '') + ' ' + (c.summary || '') + ' ' + (c.full_name_masked || '')).toLowerCase();
+      var hay = ((c.job_wanted || '') + ' ' + (c.full_name_masked || '')).toLowerCase();
       if (hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -210,7 +210,6 @@ function renderCandidates() {
         (c.country ? '<span class="job-chip"><b>الدولة:</b> ' + cEsc(c.country) + '</span>' : '') +
         (c.experience ? '<span class="job-chip"><b>الخبرة:</b> ' + cEsc(c.experience) + '</span>' : '') +
       '</div>' +
-      (c.summary ? '<p class="job-req">' + cEsc(c.summary) + '</p>' : '') +
       '<a class="btn btn-ghost btn-sm cand-cta" href="#employerForm">اطلب التفاصيل</a>' +
     '</article>';
   });
@@ -223,7 +222,7 @@ function loadCandidates() {
     .then(function (rows) {
       candAll = rows || [];
       if (!candAll.length) {
-        candGrid.innerHTML = '<div class="jobs-empty">مفيش مرشحين مسجلين للعرض دلوقتي. ابعت طلبك وهنبدأ ندور لك على التخصص المطلوب.</div>';
+        candGrid.innerHTML = '<div class="jobs-empty">مفيش مرشحين معروضين دلوقتي. ابعت طلبك وهنرشح لك من عندنا على التخصص المطلوب.</div>';
         return;
       }
       fillSelect(cfJob, candAll.map(function (c) { return c.job_wanted; }));
