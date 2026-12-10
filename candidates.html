@@ -51,6 +51,17 @@
   </div>
 </section>
 
+
+<section class="jobs-section" id="jobs">
+  <div class="container">
+    <div class="jobs-head">
+      <h2>الوظائف المتاحة</h2>
+      <p>دي الوظائف المطلوبة حالياً. اختار اللي يناسبك وقدّم عليها، وهيظهر اسم الوظيفة في الفورم تحت.</p>
+    </div>
+    <div class="jobs-grid" id="jobsGrid"><div class="jobs-empty">بيتم تحميل الوظائف…</div></div>
+  </div>
+</section>
+
 <section style="padding-top:26px">
   <div class="container form-wrap">
     <div class="form-card">
@@ -133,6 +144,55 @@ burger.addEventListener('click', function () {
   var open = menu.classList.toggle('open');
   burger.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
+
+
+/* ---------- الوظائف المتاحة ---------- */
+var jobsGrid = document.getElementById('jobsGrid');
+var jobInput = document.getElementById('job_wanted');
+
+function escHtml(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function loadJobs() {
+  cvCall('/rest/v1/caravan_jobs?select=title,country,salary,requirements,is_example&is_open=eq.true&order=created_at.desc&limit=50')
+    .then(function (rows) {
+      if (!rows || !rows.length) {
+        jobsGrid.innerHTML = '<div class="jobs-empty">مفيش وظائف متاحة دلوقتي، بس ابعت سيرتك من الفورم تحت وهنكلمك أول ما يبقى فيه طلب مناسب لتخصصك.</div>';
+        return;
+      }
+      var html = '';
+      rows.forEach(function (j) {
+        html += '<article class="job-card">' +
+          '<div class="job-top"><h3>' + escHtml(j.title) + '</h3>' +
+            (j.is_example ? '<span class="job-badge">مثال</span>' : '') +
+          '</div>' +
+          '<div class="job-meta">' +
+            (j.country ? '<span class="job-chip"><b>الدولة:</b> ' + escHtml(j.country) + '</span>' : '') +
+            (j.salary ? '<span class="job-chip"><b>الراتب:</b> ' + escHtml(j.salary) + '</span>' : '') +
+          '</div>' +
+          (j.requirements ? '<p class="job-req">' + escHtml(j.requirements) + '</p>' : '') +
+          '<button type="button" class="btn btn-gold btn-sm job-apply" data-job="' + escHtml(j.title) + '">قدّم على الوظيفة</button>' +
+        '</article>';
+      });
+      jobsGrid.innerHTML = html;
+    })
+    .catch(function () {
+      jobsGrid.innerHTML = '<div class="jobs-empty">مش قادرين نحمّل الوظائف دلوقتي. ابعت سيرتك من الفورم تحت وهنكلمك.</div>';
+    });
+}
+
+jobsGrid.addEventListener('click', function (e) {
+  var b = e.target.closest('.job-apply');
+  if (!b) return;
+  jobInput.value = b.getAttribute('data-job');
+  document.getElementById('candidateForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(function () { jobInput.focus(); }, 450);
+});
+
+loadJobs();
 
 var form = document.getElementById('candidateForm');
 var alertBox = document.getElementById('alert');

@@ -646,3 +646,31 @@ h2 { font-size: 24px; margin: 0 0 8px; color: var(--navy); font-weight: 800; lin
 
 /* keep the sticky header from covering the section when the nav tab jumps here */
 #flights { scroll-margin-top: 84px; }
+
+/* ---------- jobs (candidates page) ---------- */
+.jobs-section { padding: 34px 0 10px; background: #fff; border-bottom: 1px solid var(--line); }
+.jobs-head { text-align: center; max-width: 640px; margin: 0 auto 24px; }
+.jobs-head h2 { font-size: 26px; color: var(--navy); margin: 0 0 8px; }
+.jobs-head p { margin: 0; color: var(--muted); font-size: 15px; }
+.jobs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.job-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+}
+.job-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.job-card h3 { font-size: 19px; margin: 0 0 12px; color: var(--navy); line-height: 1.5; }
+.job-badge {
+  background: #fdf6e4; color: #8a6a12; border-radius: 999px;
+  padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.job-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.job-chip { background: #f2f5f9; border-radius: 999px; padding: 4px 11px; font-size: 13px; color: #33475b; }
+.job-chip b { font-weight: 700; color: var(--navy); }
+.job-req { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.8; white-space: pre-line; }
+.job-card .job-apply { margin-top: auto; align-self: flex-start; }
+.jobs-empty {
+  grid-column: 1 / -1; text-align: center; color: var(--muted); font-size: 15px;
+  background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 26px 18px;
+}
+.job-form-card { border-color: var(--navy-3); }
+.job-form-card .row-2 { margin-top: 6px; }

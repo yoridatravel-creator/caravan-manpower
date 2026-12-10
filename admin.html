@@ -57,6 +57,7 @@
     <div class="tabs">
       <button class="tab active" data-tab="employers" type="button">طلبات الشركات <span class="count" id="countEmp"></span></button>
       <button class="tab" data-tab="candidates" type="button">السير الذاتية <span class="count" id="countCand"></span></button>
+      <button class="tab" data-tab="jobs" type="button">الوظائف المتاحة <span class="count" id="countJobs"></span></button>
     </div>
 
     <div class="toolbar">
@@ -72,7 +73,7 @@
 <script>
 (function () {
   var SESSION_KEY = 'caravan_admin_session';
-  var state = { session: null, tab: 'employers', employers: [], candidates: [], q: '' };
+  var state = { session: null, tab: 'employers', employers: [], candidates: [], jobs: [], editingJob: null, q: '' };
 
   var loginView = document.getElementById('loginView');
   var panelView = document.getElementById('panelView');
@@ -169,10 +170,13 @@
     listEl.innerHTML = '<div class="loading">بيتم التحميل…</div>';
     Promise.all([
       authCall('/rest/v1/caravan_employer_requests?select=*&order=created_at.desc&limit=500'),
-      authCall('/rest/v1/caravan_candidates?select=*&order=created_at.desc&limit=500')
+      authCall('/rest/v1/caravan_candidates?select=*&order=created_at.desc&limit=500'),
+      authCall('/rest/v1/caravan_jobs?select=*&order=created_at.desc&limit=500')
     ]).then(function (res) {
       state.employers = res[0] || [];
       state.candidates = res[1] || [];
+      state.jobs = res[2] || [];
+      document.getElementById('countJobs').textContent = '(' + state.jobs.length + ')';
       document.getElementById('countEmp').textContent = '(' + state.employers.length + ')';
       document.getElementById('countCand').textContent = '(' + state.candidates.length + ')';
       render();
@@ -210,6 +214,7 @@
   }
 
   function render() {
+    if (state.tab === 'jobs') { renderJobs(); return; }
     var rows = (state.tab === 'employers' ? state.employers : state.candidates).filter(matches);
     if (!rows.length) {
       listEl.innerHTML = '<div class="empty">' + (state.q ? 'مفيش نتايج مطابقة للبحث.' : 'مفيش طلبات لسه. أول ما حد يبعت من الموقع هيظهر هنا.') + '</div>';
@@ -250,6 +255,139 @@
     });
     listEl.innerHTML = html;
   }
+
+
+  /* ---------- الوظائف ---------- */
+  function renderJobs() {
+    var editing = null;
+    if (state.editingJob) {
+      state.jobs.forEach(function (j) { if (j.id === state.editingJob) editing = j; });
+      if (!editing) state.editingJob = null;
+    }
+    var rows = state.jobs.filter(matches);
+    var html = '<div class="rec job-form-card">' +
+      '<div class="rec-head"><span class="rec-title">' + (editing ? 'تعديل الوظيفة' : 'إضافة وظيفة جديدة') + '</span></div>' +
+      '<form id="jobForm" novalidate>' +
+        '<div class="row-2">' +
+          '<div class="field"><label for="jf_title">اسم الوظيفة <span class="req">*</span></label>' +
+            '<input type="text" id="jf_title" name="title" required placeholder="مثال: نجار مسلح"></div>' +
+          '<div class="field"><label for="jf_country">الدولة</label>' +
+            '<input type="text" id="jf_country" name="country" placeholder="مثال: السعودية"></div>' +
+        '</div>' +
+        '<div class="row-2">' +
+          '<div class="field"><label for="jf_salary">الراتب</label>' +
+            '<input type="text" id="jf_salary" name="salary" placeholder="مثال: 2500 ريال + سكن وأكل"></div>' +
+          '<div class="field"><label for="jf_requirements">المتطلبات</label>' +
+            '<input type="text" id="jf_requirements" name="requirements" placeholder="مثال: خبرة سنتين على الأقل، السن من 25 لـ 40"></div>' +
+        '</div>' +
+        '<div class="form-actions">' +
+          '<button class="btn btn-navy btn-sm" type="submit" id="jobSaveBtn">' + (editing ? 'حفظ التعديل' : 'إضافة الوظيفة') + '</button>' +
+          (editing ? '<button class="btn btn-ghost btn-sm" type="button" id="jobCancel">إلغاء</button>' : '') +
+        '</div>' +
+      '</form></div>';
+
+    if (!rows.length) {
+      html += '<div class="empty">' + (state.q ? 'مفيش نتايج مطابقة للبحث.' : 'مفيش وظائف مضافة لسه. ضيف أول وظيفة من الفورم فوق.') + '</div>';
+    } else {
+      rows.forEach(function (j) {
+        html += '<div class="rec">' +
+          '<div class="rec-head"><span class="rec-title">' + esc(j.title) + '</span>' +
+            '<span class="rec-date">' + esc(cvDate(j.created_at)) + '</span></div>' +
+          '<div class="rec-body">' +
+            '<div><span class="k">الدولة:</span> ' + esc(j.country || '—') + '</div>' +
+            '<div><span class="k">الراتب:</span> ' + esc(j.salary || '—') + '</div>' +
+            '<div><span class="k">المتطلبات:</span> ' + esc(j.requirements || '—') + '</div>' +
+          '</div>' +
+          '<div class="rec-foot">' +
+            (j.is_open ? '<span class="badge badge-done">مفتوحة</span>' : '<span class="badge badge-closed">مقفولة</span>') +
+            (j.is_example ? '<span class="badge badge-new">مثال</span>' : '') +
+            '<button class="btn btn-ghost btn-sm job-edit" type="button" data-id="' + esc(j.id) + '">تعديل</button>' +
+            '<button class="btn btn-ghost btn-sm job-toggle" type="button" data-id="' + esc(j.id) + '">' + (j.is_open ? 'إقفال الوظيفة' : 'فتح الوظيفة') + '</button>' +
+            '<button class="btn btn-ghost btn-sm job-del" type="button" data-id="' + esc(j.id) + '">حذف</button>' +
+          '</div></div>';
+      });
+    }
+    listEl.innerHTML = html;
+
+    if (editing) {
+      document.getElementById('jf_title').value = editing.title || '';
+      document.getElementById('jf_country').value = editing.country || '';
+      document.getElementById('jf_salary').value = editing.salary || '';
+      document.getElementById('jf_requirements').value = editing.requirements || '';
+    }
+  }
+
+  function jobSaved(msg) {
+    cvShow(panelAlert, 'ok', msg);
+    setTimeout(function () { cvHide(panelAlert); }, 2500);
+    state.editingJob = null;
+    loadAll();
+  }
+
+  listEl.addEventListener('submit', function (e) {
+    var f = e.target.closest('#jobForm');
+    if (!f) return;
+    e.preventDefault();
+    var body = {
+      title: document.getElementById('jf_title').value.trim(),
+      country: document.getElementById('jf_country').value.trim() || null,
+      salary: document.getElementById('jf_salary').value.trim() || null,
+      requirements: document.getElementById('jf_requirements').value.trim() || null
+    };
+    if (!body.title) { cvShow(panelAlert, 'err', 'اكتب اسم الوظيفة الأول.'); return; }
+    var isEdit = !!state.editingJob;
+    var path = isEdit
+      ? '/rest/v1/caravan_jobs?id=eq.' + encodeURIComponent(state.editingJob)
+      : '/rest/v1/caravan_jobs';
+    authCall(path, {
+      method: isEdit ? 'PATCH' : 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: body
+    }).then(function () {
+      jobSaved(isEdit ? 'تم حفظ التعديل.' : 'تمت إضافة الوظيفة، وهيظهر على صفحة العاملين على طول.');
+    }).catch(function (err) {
+      cvShow(panelAlert, 'err', 'مش قادرين نحفظ الوظيفة: ' + (err.message || 'خطأ'));
+    });
+  });
+
+  listEl.addEventListener('click', function (e) {
+    var btn;
+    if ((btn = e.target.closest('.job-edit'))) {
+      state.editingJob = btn.getAttribute('data-id');
+      renderJobs();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (e.target.closest('#jobCancel')) {
+      state.editingJob = null;
+      renderJobs();
+      return;
+    }
+    if ((btn = e.target.closest('.job-toggle'))) {
+      var id = btn.getAttribute('data-id');
+      var job = null;
+      state.jobs.forEach(function (j) { if (j.id === id) job = j; });
+      if (!job) return;
+      var next = !job.is_open;
+      authCall('/rest/v1/caravan_jobs?id=eq.' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        body: { is_open: next }
+      }).then(function () {
+        jobSaved(next ? 'تم فتح الوظيفة، وهيظهر للزوار.' : 'تم إقفال الوظيفة، ومش هتظهر للزوار.');
+      }).catch(function (err) {
+        cvShow(panelAlert, 'err', 'مش قادرين نغيّر حالة الوظيفة: ' + (err.message || 'خطأ'));
+      });
+      return;
+    }
+    if ((btn = e.target.closest('.job-del'))) {
+      var did = btn.getAttribute('data-id');
+      if (!window.confirm('متأكد إنك عايز تحذف الوظيفة دي؟')) return;
+      authCall('/rest/v1/caravan_jobs?id=eq.' + encodeURIComponent(did), { method: 'DELETE' })
+        .then(function () { jobSaved('تم حذف الوظيفة.'); })
+        .catch(function (err) { cvShow(panelAlert, 'err', 'مش قادرين نحذف الوظيفة: ' + (err.message || 'خطأ')); });
+    }
+  });
 
   /* events */
   document.getElementById('loginForm').addEventListener('submit', function (e) {
