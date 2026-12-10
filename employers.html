@@ -51,6 +51,31 @@
   </div>
 </section>
 
+
+<section class="cand-section" id="candidates">
+  <div class="container">
+    <div class="jobs-head">
+      <h2>مرشحين متاحين</h2>
+      <p>دي نماذج من العمالة اللي مسجّلة عندنا. البيانات معروضة مختصرة من غير أرقام تليفونات، والسيرة الكاملة والفيديو بنبعتهم لك بعد ما تبعت طلب العمالة.</p>
+    </div>
+    <div class="cand-filters">
+      <input type="search" id="cfSearch" placeholder="ابحث باسم المهنة أو الوصف…" aria-label="بحث">
+      <select id="cfJob" aria-label="المهنة"><option value="">كل المهن</option></select>
+      <select id="cfExp" aria-label="سنين الخبرة">
+        <option value="">كل الخبرات</option>
+        <option>أقل من سنة</option>
+        <option>من 1 لـ 3 سنين</option>
+        <option>من 3 لـ 5 سنين</option>
+        <option>من 5 لـ 10 سنين</option>
+        <option>أكثر من 10 سنين</option>
+      </select>
+      <select id="cfCountry" aria-label="الدولة"><option value="">كل الدول</option></select>
+    </div>
+    <div class="jobs-grid" id="candGrid"><div class="jobs-empty">بيتم تحميل المرشحين…</div></div>
+    <p class="cand-count" id="candCount"></p>
+  </div>
+</section>
+
 <section style="padding-top:26px">
   <div class="container form-wrap">
     <div class="form-card">
@@ -131,6 +156,91 @@ burger.addEventListener('click', function () {
   var open = menu.classList.toggle('open');
   burger.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
+
+
+/* ---------- المرشحين المتاحين (بيانات مختصرة بس) ---------- */
+var candGrid = document.getElementById('candGrid');
+var cfSearch = document.getElementById('cfSearch');
+var cfJob = document.getElementById('cfJob');
+var cfExp = document.getElementById('cfExp');
+var cfCountry = document.getElementById('cfCountry');
+var candAll = [];
+
+function cEsc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function fillSelect(sel, values, first) {
+  var seen = {};
+  values.forEach(function (v) {
+    if (!v || seen[v]) return;
+    seen[v] = 1;
+    var o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+
+function renderCandidates() {
+  var q = (cfSearch.value || '').trim().toLowerCase();
+  var job = cfJob.value, exp = cfExp.value, country = cfCountry.value;
+  var rows = candAll.filter(function (c) {
+    if (job && c.job_wanted !== job) return false;
+    if (exp && c.experience !== exp) return false;
+    if (country && c.country !== country) return false;
+    if (q) {
+      var hay = ((c.job_wanted || '') + ' ' + (c.summary || '') + ' ' + (c.full_name_masked || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  if (!rows.length) {
+    candGrid.innerHTML = '<div class="jobs-empty">مفيش مرشح مطابق للفلتر ده دلوقتي. غيّر الفلتر، أو ابعت طلبك وهندور لك.</div>';
+    document.getElementById('candCount').textContent = '';
+    return;
+  }
+  var html = '';
+  rows.forEach(function (c) {
+    html += '<article class="job-card cand-card">' +
+      '<div class="job-top"><h3>' + cEsc(c.job_wanted || 'مرشح') + '</h3>' +
+        '<span class="cand-name">' + cEsc(c.full_name_masked || '') + '</span></div>' +
+      '<div class="job-meta">' +
+        (c.country ? '<span class="job-chip"><b>الدولة:</b> ' + cEsc(c.country) + '</span>' : '') +
+        (c.experience ? '<span class="job-chip"><b>الخبرة:</b> ' + cEsc(c.experience) + '</span>' : '') +
+      '</div>' +
+      (c.summary ? '<p class="job-req">' + cEsc(c.summary) + '</p>' : '') +
+      '<a class="btn btn-ghost btn-sm cand-cta" href="#employerForm">اطلب التفاصيل</a>' +
+    '</article>';
+  });
+  candGrid.innerHTML = html;
+  document.getElementById('candCount').textContent = 'بيتم عرض ' + rows.length + ' من ' + candAll.length + ' مرشح.';
+}
+
+function loadCandidates() {
+  cvCall('/rest/v1/caravan_candidates_public?select=*&order=created_at.desc&limit=200')
+    .then(function (rows) {
+      candAll = rows || [];
+      if (!candAll.length) {
+        candGrid.innerHTML = '<div class="jobs-empty">مفيش مرشحين مسجلين للعرض دلوقتي. ابعت طلبك وهنبدأ ندور لك على التخصص المطلوب.</div>';
+        return;
+      }
+      fillSelect(cfJob, candAll.map(function (c) { return c.job_wanted; }));
+      fillSelect(cfCountry, candAll.map(function (c) { return c.country; }));
+      renderCandidates();
+    })
+    .catch(function () {
+      candGrid.innerHTML = '<div class="jobs-empty">مش قادرين نحمّل المرشحين دلوقتي. ابعت طلبك من الفورم تحت وهنرد عليك.</div>';
+    });
+}
+
+[cfSearch, cfJob, cfExp, cfCountry].forEach(function (el) {
+  el.addEventListener('input', renderCandidates);
+  el.addEventListener('change', renderCandidates);
+});
+
+loadCandidates();
 
 var form = document.getElementById('employerForm');
 var alertBox = document.getElementById('alert');

@@ -674,3 +674,18 @@ h2 { font-size: 24px; margin: 0 0 8px; color: var(--navy); font-weight: 800; lin
 }
 .job-form-card { border-color: var(--navy-3); }
 .job-form-card .row-2 { margin-top: 6px; }
+
+/* ---------- candidates browse (employers page) ---------- */
+.cand-section { padding: 34px 0 10px; background: #fff; border-bottom: 1px solid var(--line); }
+.cand-filters { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.cand-filters input, .cand-filters select {
+  width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+  font-family: inherit; font-size: 14.5px; background: #fff; color: var(--ink);
+}
+.cand-filters input:focus, .cand-filters select:focus { outline: 2px solid var(--navy-3); outline-offset: 1px; }
+.cand-card .cand-name { font-size: 13px; color: var(--muted); background: #f2f5f9; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.cand-card .cand-cta { margin-top: auto; align-self: flex-start; }
+.cand-count { text-align: center; color: var(--muted); font-size: 13.5px; margin: 14px 0 0; }
+@media (max-width: 760px) {
+  .cand-filters { grid-template-columns: 1fr 1fr; }
+}

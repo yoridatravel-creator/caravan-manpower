@@ -102,6 +102,21 @@
           </div>
         </div>
 
+
+        <div class="field">
+          <label for="country">الدولة اللي عايز تشتغل فيها</label>
+          <select id="country" name="country">
+            <option value="">اختار…</option>
+            <option>السعودية</option>
+            <option>الكويت</option>
+            <option>قطر</option>
+            <option>الإمارات</option>
+            <option>عمان</option>
+            <option>البحرين</option>
+            <option>أي مكان</option>
+          </select>
+        </div>
+
         <div class="field">
           <label for="notes">نبذة عن خبرتك <span class="hint">(اختياري)</span></label>
           <textarea id="notes" name="notes" placeholder="اشتغلت فين، وأهم المهارات اللي عندك"></textarea>
@@ -111,6 +126,13 @@
           <label for="cv">السيرة الذاتية <span class="hint">(PDF أو Word أو صورة، حتى 5 ميجا)</span></label>
           <input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
           <p class="form-note" style="margin:8px 0 0">لو معاك سيرة ذاتية ارفعها، ولو مش معاك اقدر تسجّل بياناتك عادي وهنكلمك.</p>
+        </div>
+
+
+        <div class="field">
+          <label for="video">فيديو قصير عنك <span class="hint">(اختياري — ٣٠ ثانية كحد أقصى، وحجمه لحد ١٠ ميجا)</span></label>
+          <input type="file" id="video" name="video" accept="video/mp4,video/quicktime,video/webm">
+          <p class="form-note" style="margin:8px 0 0">فيديو نص دقيقة بيخلي الشركة تشوف شغلك بسرعة. لو مش معاك، سيبها فاضية.</p>
         </div>
 
         <p class="form-note">بالضغط على «إرسال البيانات» بياناتك بتوصل لمكتب كرفان في فاقوس، ومش بنشاركها مع أي جهة تانية غير الشركات اللي بنرشحك ليها.</p>
@@ -194,6 +216,18 @@ jobsGrid.addEventListener('click', function (e) {
 
 loadJobs();
 
+
+function videoDuration(file) {
+  return new Promise(function (resolve) {
+    var v = document.createElement('video');
+    var url = URL.createObjectURL(file);
+    v.preload = 'metadata';
+    v.onloadedmetadata = function () { URL.revokeObjectURL(url); resolve(v.duration || 0); };
+    v.onerror = function () { URL.revokeObjectURL(url); resolve(-1); };
+    v.src = url;
+  });
+}
+
 var form = document.getElementById('candidateForm');
 var alertBox = document.getElementById('alert');
 var btn = document.getElementById('submitBtn');
@@ -211,8 +245,10 @@ form.addEventListener('submit', function (e) {
     phone: form.phone.value.trim(),
     job_wanted: form.job_wanted.value.trim(),
     experience: form.experience.value || null,
+    country: form.country.value || null,
     notes: form.notes.value.trim() || null,
-    cv_path: null
+    cv_path: null,
+    video_path: null
   };
 
   if (!data.full_name || !data.phone || !data.job_wanted) {
@@ -237,8 +273,28 @@ form.addEventListener('submit', function (e) {
     }
   }
 
+  var video = form.video.files && form.video.files[0];
+  var VID_MAX = 10 * 1024 * 1024;
+  var VID_ALLOWED = ['mp4', 'mov', 'webm'];
+  if (video) {
+    var vext = (video.name.split('.').pop() || '').toLowerCase();
+    if (VID_ALLOWED.indexOf(vext) === -1) {
+      cvShow(alertBox, 'err', 'صيغة الفيديو مش مدعومة. ارفع MP4 أو MOV أو WEBM.');
+      return;
+    }
+    if (video.size > VID_MAX) {
+      cvShow(alertBox, 'err', 'حجم الفيديو أكبر من ١٠ ميجا. صوّر فيديو أقصر أو بجودة أقل.');
+      return;
+    }
+  }
+
   btn.disabled = true;
   btn.textContent = 'بيتم الإرسال…';
+
+  var videoCheck = video ? videoDuration(video).then(function (sec) {
+    if (sec > 30.5) { throw new Error('الفيديو أطول من ٣٠ ثانية (' + Math.round(sec) + ' ثانية).'); }
+    if (sec === -1) { throw new Error('مش قادرين نقرا الفيديو. جرّب ملف تاني.'); }
+  }) : Promise.resolve();
 
   var upload = Promise.resolve(null);
   if (file) {
@@ -250,8 +306,18 @@ form.addEventListener('submit', function (e) {
     }).then(function () { return path; });
   }
 
-  upload.then(function (path) {
+  videoCheck.then(function () {
+    return upload;
+  }).then(function (path) {
     data.cv_path = path;
+    if (!video) { return null; }
+    var vpath = 'videos/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + vext;
+    return cvCall('/storage/v1/object/caravan-videos/' + vpath, {
+      method: 'POST',
+      headers: { 'Content-Type': video.type || 'application/octet-stream' },
+      body: video
+    }).then(function () { data.video_path = vpath; });
+  }).then(function () {
     return cvCall('/rest/v1/caravan_candidates', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
@@ -262,7 +328,9 @@ form.addEventListener('submit', function (e) {
     cvShow(alertBox, 'ok', 'تم تسجيل بياناتك. لو فيه طلب مناسب لتخصصك هنكلمك على ' + data.phone + '.');
     alertBox.scrollIntoView({ block: 'center', behavior: 'smooth' });
   }).catch(function (err) {
-    cvShow(alertBox, 'err', 'مش قادرين نسجّل البيانات دلوقتي (' + (err.message || 'خطأ') + '). جرّب تاني، أو كلمنا على واتساب 01032396854.');
+    var msg = (err && err.message) || 'خطأ';
+    if (msg.indexOf('الفيديو') === 0) { cvShow(alertBox, 'err', msg); }
+    else { cvShow(alertBox, 'err', 'مش قادرين نسجّل البيانات دلوقتي (' + msg + '). جرّب تاني، أو كلمنا على واتساب 01032396854.'); }
   }).then(function () {
     btn.disabled = false;
     btn.textContent = 'إرسال البيانات';

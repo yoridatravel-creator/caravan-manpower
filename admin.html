@@ -245,10 +245,12 @@
             '<div><span class="k">التليفون:</span> <a href="tel:' + esc(r.phone) + '" dir="ltr">' + esc(r.phone) + '</a></div>' +
             '<div><span class="k">الوظيفة:</span> ' + esc(r.job_wanted) + '</div>' +
             '<div><span class="k">الخبرة:</span> ' + esc(r.experience || '—') + '</div>' +
+            '<div><span class="k">الدولة:</span> ' + esc(r.country || '—') + '</div>' +
             (r.notes ? '<div><span class="k">نبذة:</span> ' + esc(r.notes) + '</div>' : '') +
           '</div>' +
           '<div class="rec-foot">' + statusBadge(r.status) + statusSelect('candidate', r) +
-            (r.cv_path ? '<button class="btn btn-gold btn-sm cv-btn" type="button" data-path="' + esc(r.cv_path) + '">تحميل السيرة</button>' : '<span class="badge">من غير سيرة</span>') +
+            (r.cv_path ? '<button class="btn btn-gold btn-sm cv-btn" type="button" data-bucket="caravan-cvs" data-path="' + esc(r.cv_path) + '">تحميل السيرة</button>' : '<span class="badge">من غير سيرة</span>') +
+            (r.video_path ? '<button class="btn btn-navy btn-sm cv-btn" type="button" data-bucket="caravan-videos" data-path="' + esc(r.video_path) + '">فيديو المرشح</button>' : '') +
             '<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.phone || '').replace(/[^0-9]/g, '').replace(/^0/, '20')) + '">واتساب</a>' +
           '</div></div>';
       }
@@ -456,7 +458,8 @@
     var path = btn.getAttribute('data-path');
     var old = btn.textContent;
     btn.disabled = true; btn.textContent = 'بيتم التحضير…';
-    authCall('/storage/v1/object/sign/caravan-cvs/' + path, {
+    var bucket = btn.getAttribute('data-bucket') || 'caravan-cvs';
+    authCall('/storage/v1/object/sign/' + bucket + '/' + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: { expiresIn: 3600 }
