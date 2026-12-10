@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: fetch site files
         run: |
-          B=https://bkrnfoinwsdjfqkrkhpe.supabase.co/storage/v1/object/public/site/v5
+          B=https://bkrnfoinwsdjfqkrkhpe.supabase.co/storage/v1/object/public/site/v6
           for f in index.html style.css app.js employers.html candidates.html admin.html; do
             curl -fsS "$B/$f" -o "$f"
           done
