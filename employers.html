@@ -181,6 +181,27 @@ function fillSelect(sel, values) {
   });
 }
 
+
+/* كل فيديو بياخد رابط موقّع قصير الأجل وقت عرض الكارت، وبيتبطّل لما المرشح يتشال من الدليل */
+function attachVideo(el) {
+  var cid = el.getAttribute('data-cid');
+  if (!cid) return;
+  cvCall('/rest/v1/rpc/video_path_for', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: { p_id: cid }
+  }).then(function (path) {
+    if (!path) return null;
+    return cvCall('/storage/v1/object/sign/caravan-videos/' + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { expiresIn: 300 }
+    }).then(function (d) {
+      if (d && d.signedURL) { el.src = window.CARAVAN.SUPABASE_URL + '/storage/v1' + d.signedURL; }
+    });
+  }).catch(function () {});
+}
+
 function renderCandidates() {
   var q = (cfSearch.value || '').trim().toLowerCase();
   var job = cfJob.value, exp = cfExp.value;
@@ -206,12 +227,13 @@ function renderCandidates() {
         (c.first_name ? '<span class="job-chip"><b>الاسم:</b> ' + cEsc(c.first_name) + '</span>' : '') +
         (c.experience ? '<span class="job-chip"><b>الخبرة:</b> ' + cEsc(c.experience) + '</span>' : '') +
       '</div>' +
-      (c.video_url ? '<video class="cand-video" controls preload="metadata" playsinline onerror="this.style.display=\'none\'" src="' + cEsc(c.video_url) + '"></video>' : '') +
+      (c.has_video ? '<video class="cand-video" controls preload="none" playsinline data-cid="' + cEsc(c.id) + '" onerror="this.style.display=\'none\'"></video>' : '') +
       '<a class="btn btn-ghost btn-sm cand-cta" href="#employerForm">اطلب التفاصيل</a>' +
     '</article>';
   });
   candGrid.innerHTML = html;
   document.getElementById('candCount').textContent = 'بيتم عرض ' + rows.length + ' من ' + candAll.length + ' مرشح.';
+  [].forEach.call(candGrid.querySelectorAll('video[data-cid]'), attachVideo);
 }
 
 function loadCandidates() {
