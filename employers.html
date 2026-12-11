@@ -56,9 +56,11 @@
   <div class="container">
     <div class="jobs-head">
       <h2>مرشحين متاحين</h2>
-      <p>دي العمالة اللي مسجّلة عندنا ووافقت إنها تتعرض. اللي بيظهر للزوار: الاسم الأول، سنين الخبرة، والفيديو التعريفي لو رفعه المرشح. التليفون والسيرة والتفاصيل بنبعتها لك بعد ما تبعت طلب العمالة.</p>
+      <p>دي العمالة اللي مسجّلة عندنا ووافقت إنها تتعرض. اللي بيظهر للزوار: الاسم الأول، المهنة، سنين الخبرة، والفيديو التعريفي لو رفعه المرشح. التليفون والسيرة والتفاصيل بنبعتها لك بعد ما تبعت طلب العمالة.</p>
     </div>
-    <div class="cand-filters cand-filters-single">
+    <div class="cand-filters cand-filters-3">
+      <input type="search" id="cfSearch" placeholder="ابحث بالمهنة أو الاسم…" aria-label="بحث">
+      <select id="cfJob" aria-label="المهنة"><option value="">كل المهن</option></select>
       <select id="cfExp" aria-label="سنين الخبرة">
         <option value="">كل الخبرات</option>
         <option>أقل من سنة</option>
@@ -155,8 +157,10 @@ burger.addEventListener('click', function () {
 });
 
 
-/* ---------- المرشحين المتاحين (اسم أول + خبرة + فيديو بس) ---------- */
+/* ---------- المرشحين المتاحين (اسم أول + مهنة + خبرة + فيديو) ---------- */
 var candGrid = document.getElementById('candGrid');
+var cfSearch = document.getElementById('cfSearch');
+var cfJob = document.getElementById('cfJob');
 var cfExp = document.getElementById('cfExp');
 var candAll = [];
 
@@ -166,10 +170,27 @@ function cEsc(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+function fillSelect(sel, values) {
+  var seen = {};
+  values.forEach(function (v) {
+    if (!v || seen[v]) return;
+    seen[v] = 1;
+    var o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+
 function renderCandidates() {
-  var exp = cfExp.value;
+  var q = (cfSearch.value || '').trim().toLowerCase();
+  var job = cfJob.value, exp = cfExp.value;
   var rows = candAll.filter(function (c) {
+    if (job && c.job_wanted !== job) return false;
     if (exp && c.experience !== exp) return false;
+    if (q) {
+      var hay = ((c.job_wanted || '') + ' ' + (c.first_name || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
     return true;
   });
   if (!rows.length) {
@@ -180,8 +201,9 @@ function renderCandidates() {
   var html = '';
   rows.forEach(function (c) {
     html += '<article class="job-card cand-card">' +
-      '<div class="job-top"><h3>' + cEsc(c.first_name || 'مرشح') + '</h3></div>' +
+      '<div class="job-top"><h3>' + cEsc(c.job_wanted || 'مرشح') + '</h3></div>' +
       '<div class="job-meta">' +
+        (c.first_name ? '<span class="job-chip"><b>الاسم:</b> ' + cEsc(c.first_name) + '</span>' : '') +
         (c.experience ? '<span class="job-chip"><b>الخبرة:</b> ' + cEsc(c.experience) + '</span>' : '') +
       '</div>' +
       (c.video_url ? '<video class="cand-video" controls preload="metadata" playsinline onerror="this.style.display=\'none\'" src="' + cEsc(c.video_url) + '"></video>' : '') +
@@ -200,6 +222,7 @@ function loadCandidates() {
         candGrid.innerHTML = '<div class="jobs-empty">مفيش مرشحين معروضين دلوقتي. ابعت طلبك وهنرشح لك من عندنا على التخصص المطلوب.</div>';
         return;
       }
+      fillSelect(cfJob, candAll.map(function (c) { return c.job_wanted; }));
       renderCandidates();
     })
     .catch(function () {
@@ -207,7 +230,11 @@ function loadCandidates() {
     });
 }
 
-cfExp.addEventListener('change', renderCandidates);
+[cfSearch, cfJob, cfExp].forEach(function (el) {
+  el.addEventListener('input', renderCandidates);
+  el.addEventListener('change', renderCandidates);
+});
+
 loadCandidates();
 
 var form = document.getElementById('employerForm');
