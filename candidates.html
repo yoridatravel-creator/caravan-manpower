@@ -178,8 +178,16 @@ function escHtml(v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+
+function waNumber(v) {
+  var d = String(v || '').replace(/[^0-9]/g, '');
+  if (d.indexOf('00') === 0) { d = d.slice(2); }
+  else if (d.indexOf('0') === 0) { d = '20' + d.slice(1); }
+  return d;
+}
+
 function loadJobs() {
-  cvCall('/rest/v1/caravan_jobs?select=title,country,salary,requirements,is_example&is_open=eq.true&order=created_at.desc&limit=50')
+  cvCall('/rest/v1/caravan_jobs?select=title,country,salary,requirements,is_example,contact_phone&is_open=eq.true&order=created_at.desc&limit=50')
     .then(function (rows) {
       if (!rows || !rows.length) {
         jobsGrid.innerHTML = '<div class="jobs-empty">مفيش وظائف متاحة دلوقتي، بس ابعت سيرتك من الفورم تحت وهنكلمك أول ما يبقى فيه طلب مناسب لتخصصك.</div>';
@@ -196,6 +204,7 @@ function loadJobs() {
             (j.salary ? '<span class="job-chip"><b>الراتب:</b> ' + escHtml(j.salary) + '</span>' : '') +
           '</div>' +
           (j.requirements ? '<p class="job-req">' + escHtml(j.requirements) + '</p>' : '') +
+          (j.contact_phone ? '<p class="job-contact">للتواصل واتساب وإرسال السيرة الذاتية: <a href="https://wa.me/' + waNumber(j.contact_phone) + '" target="_blank" rel="noopener" dir="ltr">' + escHtml(j.contact_phone) + '</a></p>' : '') +
           '<button type="button" class="btn btn-gold btn-sm job-apply" data-job="' + escHtml(j.title) + '">قدّم على الوظيفة</button>' +
         '</article>';
       });

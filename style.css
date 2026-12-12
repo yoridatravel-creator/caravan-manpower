@@ -699,3 +699,7 @@ h2 { font-size: 24px; margin: 0 0 8px; color: var(--navy); font-weight: 800; lin
 
 .cand-filters-3 { grid-template-columns: 1.4fr 1fr 1fr; }
 @media (max-width: 760px) { .cand-filters-3 { grid-template-columns: 1fr; } }
+
+/* job contact line */
+.job-contact { margin: 0 0 14px; font-size: 14px; color: var(--navy); font-weight: 600; }
+.job-contact a { color: var(--navy); text-decoration: underline; direction: ltr; unicode-bidi: embed; }
